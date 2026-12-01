@@ -37,9 +37,6 @@
                                     <p class="small text-muted mb-3">
                                         Będzie nam bardzo miło, jeśli wypełnisz krótką ankietę po szkoleniu —
                                         Twoja opinia pomaga nam robić kolejne spotkania jeszcze lepiej.
-                                        @if(!empty($surveyNative))
-                                            Potem możesz zostawić krótką rekomendację. Ten krok da się pominąć.
-                                        @endif
                                     </p>
                                     @if(($surveyMode ?? '') === 'redirect')
                                         <p class="small mb-2">Za chwilę otworzy się ankieta.</p>

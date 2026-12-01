@@ -244,7 +244,6 @@ class CertificateRegistrationController extends Controller
                     'updated' => ! empty($data['updated']),
                     'surveyUrl' => $survey['url'] ?? null,
                     'surveyMode' => $survey['mode'] ?? null,
-                    'surveyNative' => (bool) ($survey['native'] ?? false),
                 ]);
             }
 

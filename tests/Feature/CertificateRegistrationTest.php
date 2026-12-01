@@ -172,7 +172,7 @@ class CertificateRegistrationTest extends TestCase
             'rodo_consent' => '1',
         ])->assertOk()
             ->assertSee('Wypełnij ankietę', false)
-            ->assertSee('rekomendację', false)
+            ->assertDontSee('Potem możesz zostawić krótką rekomendację', false)
             ->assertSee('/ankieta/ankietapoformularzu0123456789abcd', false)
             ->assertDontSee('http-equiv="refresh"', false);
 
