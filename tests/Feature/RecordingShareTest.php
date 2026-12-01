@@ -9,6 +9,7 @@ use App\Models\Participant;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -59,6 +60,9 @@ class RecordingShareTest extends TestCase
             ->assertSee('Dostęp do nagrania: ', false)
             ->assertSee('SP Testowa', false)
             ->assertSee('(link wygasa: 20.12.2026)', false)
+            ->assertSee('Pełny ekran', false)
+            ->assertSee('fs=0', false)
+            ->assertDontSee('allowfullscreen', false)
             ->assertSee('Zaloguj się', false)
             ->assertSee('Rejestracja', false)
             ->assertSee('Zamknij', false)
@@ -71,6 +75,35 @@ class RecordingShareTest extends TestCase
 
         $this->assertSame(2, $link->fresh()->play_count);
         $this->assertSame($participantsBefore, Participant::query()->where('course_id', $course->id)->count());
+    }
+
+    public function test_vimeo_embed_hides_the_provider_fullscreen_button(): void
+    {
+        if (! $this->pneadmReady()) {
+            $this->markTestSkipped('Brak tabeli linków do nagrania.');
+        }
+
+        Http::fake([
+            'vimeo.com/*' => Http::response(['thumbnail_url' => 'https://i.vimeocdn.com/video/poster.jpg'], 200),
+        ]);
+
+        $token = str_repeat('i', 48);
+        $course = $this->seedCourse();
+        CourseVideo::query()->where('course_id', $course->id)->delete();
+        CourseVideo::query()->create([
+            'course_id' => $course->id,
+            'video_url' => 'https://vimeo.com/76979871',
+            'platform' => 'vimeo',
+            'title' => 'Nagranie Vimeo',
+            'order' => 1,
+        ]);
+        $this->seedLink($course, $token);
+
+        $this->get(route('recording-share.show', ['token' => $token]))
+            ->assertOk()
+            ->assertSee('fullscreen=0', false)
+            ->assertSee('Pełny ekran', false)
+            ->assertDontSee('allowfullscreen', false);
     }
 
     public function test_password_hides_the_video_until_it_is_entered(): void
@@ -88,6 +121,8 @@ class RecordingShareTest extends TestCase
             ->assertSee('Dostęp do nagrania: ', false)
             ->assertSee('SP Testowa', false)
             ->assertSee('(link wygasa: 20.12.2026)', false)
+            ->assertDontSee('Pełny ekran', false)
+            ->assertDontSee('fullscreen=0', false)
             ->assertSee('Zaloguj się', false)
             ->assertSee('Wpisz hasło od szkoły', false)
             ->assertDontSee(self::VIDEO_ID, false)

@@ -80,6 +80,36 @@ class CourseVideo extends Model
     }
 
     /**
+     * Osadzenie na stronie linku szkoły: bez pełnego ekranu Vimeo i YouTube,
+     * żeby został tylko pasek pnedu.pl.
+     */
+    public function getShareEmbedUrl(): string
+    {
+        $url = $this->getEmbedUrl();
+
+        if ($this->platform === 'vimeo') {
+            return $this->appendQuery($url, 'fullscreen', '0');
+        }
+
+        if ($this->platform === 'youtube' && str_contains($url, 'youtube.com/embed/')) {
+            return $this->appendQuery($url, 'fs', '0');
+        }
+
+        return $url;
+    }
+
+    private function appendQuery(string $url, string $key, string $value): string
+    {
+        if (preg_match('/(?:\?|&)'.preg_quote($key, '/').'=/', $url) === 1) {
+            return $url;
+        }
+
+        $separator = str_contains($url, '?') ? '&' : '?';
+
+        return $url.$separator.$key.'='.$value;
+    }
+
+    /**
      * URL miniatury do podglądu przed odtworzeniem (YouTube: statyczny CDN; Vimeo: oEmbed + cache).
      */
     public function getPosterUrl(): ?string
