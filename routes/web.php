@@ -426,6 +426,23 @@ Route::middleware([
     Route::post('/certificate-registration/{token}', [App\Http\Controllers\CertificateRegistrationController::class, 'submit'])->name('certificate-registration.submit');
 });
 
+// Link szkoły do nagrania bez konta. Nie w sitemapie.
+Route::withoutMiddleware([
+    \App\Http\Middleware\CaptureMarketingSource::class,
+])->group(function () {
+    Route::get('/nagranie/{token}', [App\Http\Controllers\RecordingShareController::class, 'show'])
+        ->where('token', '[A-Za-z0-9]{32,64}')
+        ->name('recording-share.show');
+    Route::post('/nagranie/{token}', [App\Http\Controllers\RecordingShareController::class, 'unlock'])
+        ->middleware('throttle:10,1')
+        ->where('token', '[A-Za-z0-9]{32,64}')
+        ->name('recording-share.unlock');
+    Route::post('/nagranie/{token}/odtworzenie', [App\Http\Controllers\RecordingShareController::class, 'play'])
+        ->middleware('throttle:60,1')
+        ->where('token', '[A-Za-z0-9]{32,64}')
+        ->name('recording-share.play');
+});
+
 // Dopisanie do nagrania po szkoleniu (link dla dyrektora, token).
 Route::middleware('throttle:30,1')->withoutMiddleware([
     \App\Http\Middleware\CaptureMarketingSource::class,

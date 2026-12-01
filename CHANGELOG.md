@@ -2,6 +2,12 @@
 
 Krótka numeracja frontu. Szczegóły w `docs/` tego repo i w kanonie `pneadm/docs/`. Nowy numer wersji tylko po potwierdzeniu Waldemara. Hotfixy dopisujemy do bieżącej wersji.
 
+## 1.4 — 2026-12-01
+
+Adres z panelu otwiera nagranie szkolenia bez konta i bez logowania. Data ważności i hasło ustawiane są na karcie szkolenia.
+
+- Kanon: [RECORDING_SHARE_LINKS.md](../pneadm/docs/RECORDING_SHARE_LINKS.md)
+
 ## 1.3 — 2026-11-25
 
 Panel trenera pod `/trener`. Osobny widok przy tym samym koncie. Trener widzi udostępnione zapytania o szkolenia zamknięte i wpisuje termin.
