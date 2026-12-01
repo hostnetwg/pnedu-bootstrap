@@ -51,6 +51,11 @@ class HomepageFragmentController extends Controller
             (int) $request->query('limit', HomeController::HOMEPAGE_TESTIMONIALS_LIMIT)
         ));
 
+        $settings = SurveySetting::getSettings();
+        $showTestimonialDate = (bool) ($settings->show_testimonial_date_on_homepage ?? false);
+        $showTestimonialCourseTopic = (bool) ($settings->show_testimonial_course_topic_on_homepage ?? false);
+        $showTestimonialInstructor = (bool) ($settings->show_testimonial_instructor_on_homepage ?? false);
+
         try {
             $query = SurveyTestimonial::query()
                 ->where('is_published', true)
@@ -63,6 +68,7 @@ class HomepageFragmentController extends Controller
             }
 
             $testimonials = $query
+                ->withHomepageMeta($showTestimonialCourseTopic, $showTestimonialInstructor)
                 ->orderByDesc('is_featured')
                 ->orderByDesc('created_at')
                 ->limit($limit)
@@ -74,12 +80,12 @@ class HomepageFragmentController extends Controller
 
         $loaded = count($exclude) + $testimonials->count();
 
-        $showTestimonialDate = (bool) (SurveySetting::getSettings()->show_testimonial_date_on_homepage ?? false);
-
         return response()
             ->view('partials.homepage-testimonial-cards', [
                 'testimonials' => $testimonials,
                 'showTestimonialDate' => $showTestimonialDate,
+                'showTestimonialCourseTopic' => $showTestimonialCourseTopic,
+                'showTestimonialInstructor' => $showTestimonialInstructor,
             ])
             ->header('X-Testimonials-Total', (string) $total)
             ->header('X-Testimonials-Count', (string) $testimonials->count())

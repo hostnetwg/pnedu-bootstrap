@@ -30,6 +30,8 @@ class SurveySetting extends Model
         'allow_multiple_responses' => 'boolean',
         'enabled_avatar_presets' => 'array',
         'show_testimonial_date_on_homepage' => 'boolean',
+        'show_testimonial_course_topic_on_homepage' => 'boolean',
+        'show_testimonial_instructor_on_homepage' => 'boolean',
     ];
 
     public static function forgetSettingsCache(): void
@@ -57,6 +59,8 @@ class SurveySetting extends Model
                     'default_is_anonymous' => true,
                     'enabled_avatar_presets' => SurveyAvatarPresets::defaultEnabledKeys(),
                     'show_testimonial_date_on_homepage' => false,
+                    'show_testimonial_course_topic_on_homepage' => false,
+                    'show_testimonial_instructor_on_homepage' => false,
                 ]);
                 $fallback->id = self::SINGLETON_ID;
 

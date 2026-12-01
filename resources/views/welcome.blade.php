@@ -699,6 +699,8 @@
             @include('partials.homepage-testimonial-cards', [
                 'testimonials' => $homepageTestimonials,
                 'showTestimonialDate' => $showTestimonialDate ?? false,
+                'showTestimonialCourseTopic' => $showTestimonialCourseTopic ?? false,
+                'showTestimonialInstructor' => $showTestimonialInstructor ?? false,
             ])
         </div>
 

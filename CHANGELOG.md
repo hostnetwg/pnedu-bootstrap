@@ -8,6 +8,7 @@ Adres z panelu otwiera nagranie szkolenia bez konta i bez logowania. Data ważno
 
 - Kanon: [RECORDING_SHARE_LINKS.md](../pneadm/docs/RECORDING_SHARE_LINKS.md)
 - **Hotfix 2026-12-01:** strona nagrania ma menu pnedu.pl, linię „Dostęp do nagrania: szkoła (link wygasa: data)” i przycisk **Zamknij**, który wraca na stronę główną.
+- **Hotfix 2026-12-01:** w „Opinie uczestników” przy opinii może być temat szkolenia i prowadzący. Włącza to panel w ustawieniach ankiet. Domyślnie tych linii nie ma. Kanon: [SURVEYS.md](../pneadm/docs/SURVEYS.md)
 
 ## 1.3 — 2026-11-25
 

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\SurveyAvatarPresets;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SurveyTestimonial extends Model
 {
@@ -23,6 +24,11 @@ class SurveyTestimonial extends Model
         'display_order' => 'integer',
     ];
 
+    public function course(): BelongsTo
+    {
+        return $this->belongsTo(Course::class);
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query
@@ -30,6 +36,39 @@ class SurveyTestimonial extends Model
             ->where('publish_consent', true)
             ->orderByDesc('is_featured')
             ->orderByDesc('created_at');
+    }
+
+    public function scopeWithHomepageMeta(Builder $query, bool $topic, bool $instructor): Builder
+    {
+        if ($instructor) {
+            $query->with(['course.instructor']);
+        } elseif ($topic) {
+            $query->with(['course']);
+        }
+
+        return $query;
+    }
+
+    public function homepageCourseTopic(): string
+    {
+        $course = $this->course;
+
+        return $course ? $course->plainTitle() : '';
+    }
+
+    public function homepageInstructorName(): string
+    {
+        $instructor = $this->course?->instructor;
+        if (! $instructor) {
+            return '';
+        }
+
+        return trim((string) $instructor->full_name_with_title);
+    }
+
+    public function homepageInstructorLabel(): string
+    {
+        return $this->course?->instructor?->gender_title === 'Prowadząca' ? 'Prowadząca' : 'Prowadzący';
     }
 
     public function subtitle(): string
