@@ -1767,6 +1767,7 @@ class CourseController extends Controller
 
             // Zapisz uczestników w form_order_participants
             app(OrderFormParticipantService::class)->sync($order, $participantRows);
+            app(\App\Services\ClosedTrainingCaseOrderHistory::class)->recordOrderSubmitted($course, $order);
 
             app(\App\Services\OrderEntryPlacementService::class)->clear($request);
 
@@ -2060,6 +2061,7 @@ class CourseController extends Controller
 
             // Zapisz uczestników w form_order_participants
             app(OrderFormParticipantService::class)->sync($order, $participantRows);
+            app(\App\Services\ClosedTrainingCaseOrderHistory::class)->recordOrderSubmitted($course, $order);
 
             $this->subscribeOrderFormContactsToSendyIfConfigured($course, $validated, $participantRows, $order);
 
@@ -2227,6 +2229,7 @@ class CourseController extends Controller
             }
 
             app(OrderFormParticipantService::class)->sync($formOrder, $participantRows);
+            app(\App\Services\ClosedTrainingCaseOrderHistory::class)->recordOrderSubmitted($course, $formOrder);
 
             app(\App\Services\OrderEntryPlacementService::class)->clear($request);
 

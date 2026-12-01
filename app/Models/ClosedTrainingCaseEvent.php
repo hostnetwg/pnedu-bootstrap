@@ -8,6 +8,8 @@ class ClosedTrainingCaseEvent extends Model
 {
     public const TYPE_CREATED = 'created';
 
+    public const TYPE_UPDATED = 'updated';
+
     protected $connection = 'pneadm';
 
     protected $table = 'closed_training_case_events';
