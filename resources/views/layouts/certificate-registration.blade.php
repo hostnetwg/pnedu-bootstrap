@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0d6efd">
     <meta name="robots" content="noindex, nofollow">
+    @stack('meta')
     <title>@yield('title', 'Rejestracja zaświadczenia – ' . config('app.name'))</title>
 
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">

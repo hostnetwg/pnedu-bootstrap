@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
-use App\Models\PneadmCourseSurveyLink;
 use App\Models\Participant;
+use App\Models\PneadmCourseSurveyLink;
 use App\Models\SurveyResponse;
 use App\Models\SurveySetting;
 use App\Services\NativeSurveyDuplicateGuard;
@@ -20,6 +20,27 @@ use Illuminate\View\View;
 class ExternalSurveyGateController extends Controller
 {
     private const REC_SESSION_PREFIX = 'native_survey_recommendation.';
+
+    public const PREFILL_SESSION_PREFIX = 'survey_gate_prefill.';
+
+    /**
+     * Imię i e-mail z formularza rejestracji zaświadczenia, żeby ankieta i rekomendacja były uzupełnione.
+     */
+    public static function rememberRespondent(string $token, string $email, string $name): void
+    {
+        $token = strtolower(trim($token));
+        if ($token === '') {
+            return;
+        }
+
+        session([
+            self::PREFILL_SESSION_PREFIX.$token => [
+                'email' => strtolower(trim($email)),
+                'name' => trim($name),
+                'created_at' => now()->timestamp,
+            ],
+        ]);
+    }
 
     public function __construct(
         private readonly NativeSurveyDuplicateGuard $duplicateGuard,
@@ -258,11 +279,19 @@ class ExternalSurveyGateController extends Controller
         }
 
         $user = Auth::user();
-        $prefillEmail = $user?->email ? strtolower(trim((string) $user->email)) : null;
+        $fromRegistration = $this->registrationPrefill((string) $link->public_token);
+        $accountEmail = $user?->email ? strtolower(trim((string) $user->email)) : null;
+        $prefillEmail = $accountEmail;
+        if ($prefillEmail === null && ! $link->is_anonymous && filled($fromRegistration['email'] ?? null)) {
+            $prefillEmail = strtolower(trim((string) $fromRegistration['email']));
+        }
         $prefillName = trim(collect([$user?->first_name ?? null, $user?->last_name ?? null])->filter()->implode(' '));
+        if ($prefillName === '' && filled($fromRegistration['name'] ?? null)) {
+            $prefillName = trim((string) $fromRegistration['name']);
+        }
         $course = Course::query()->find($link->course_id);
         $questions = $survey->questions->where('question_type', '!=', 'testimonial')->values();
-        $usesAccountEmail = ! (bool) $link->is_anonymous && filled($prefillEmail);
+        $usesAccountEmail = ! (bool) $link->is_anonymous && filled($accountEmail);
 
         return view('survey-native-form', [
             'link' => $link,
@@ -281,6 +310,9 @@ class ExternalSurveyGateController extends Controller
     {
         $user = Auth::user();
         $prefillName = trim(collect([$user?->first_name ?? null, $user?->last_name ?? null])->filter()->implode(' '));
+        if ($prefillName === '') {
+            $prefillName = trim((string) ($this->registrationPrefill($token)['name'] ?? ''));
+        }
 
         session([
             self::REC_SESSION_PREFIX.strtolower(trim($token)) => [
@@ -305,6 +337,27 @@ class ExternalSurveyGateController extends Controller
         }
 
         // Sesja ważna 2 godziny
+        if (! empty($ctx['created_at']) && (now()->timestamp - (int) $ctx['created_at']) > 7200) {
+            session()->forget($key);
+
+            return null;
+        }
+
+        return $ctx;
+    }
+
+    /**
+     * @return array{email?: string, name?: string, created_at?: int}|null
+     */
+    private function registrationPrefill(string $token): ?array
+    {
+        $key = self::PREFILL_SESSION_PREFIX.strtolower(trim($token));
+        $ctx = session($key);
+
+        if (! is_array($ctx)) {
+            return null;
+        }
+
         if (! empty($ctx['created_at']) && (now()->timestamp - (int) $ctx['created_at']) > 7200) {
             session()->forget($key);
 

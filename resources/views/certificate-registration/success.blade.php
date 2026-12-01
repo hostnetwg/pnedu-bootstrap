@@ -2,6 +2,12 @@
 
 @section('title', 'Rejestracja zaświadczenia – ' . config('app.name'))
 
+@if(!empty($surveyUrl) && ($surveyMode ?? '') === 'redirect')
+    @push('meta')
+        <meta http-equiv="refresh" content="3;url={{ $surveyUrl }}">
+    @endpush
+@endif
+
 @push('styles')
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 @endpush
@@ -25,10 +31,29 @@
                         </div>
                         <div class="text-center">
                             @include('certificate-registration.partials.thanks-content', ['updated' => !empty($updated)])
+                            @if(!empty($surveyUrl))
+                                <div class="border rounded-3 bg-light px-3 py-3 mt-4 mb-0 text-start mx-auto" style="max-width: 32rem;">
+                                    <p class="mb-2 fw-semibold">A jeśli masz jeszcze minutę…</p>
+                                    <p class="small text-muted mb-3">
+                                        Będzie nam bardzo miło, jeśli wypełnisz krótką ankietę po szkoleniu —
+                                        Twoja opinia pomaga nam robić kolejne spotkania jeszcze lepiej.
+                                        @if(!empty($surveyNative))
+                                            Potem możesz zostawić krótką rekomendację. Ten krok da się pominąć.
+                                        @endif
+                                    </p>
+                                    @if(($surveyMode ?? '') === 'redirect')
+                                        <p class="small mb-2">Za chwilę otworzy się ankieta.</p>
+                                    @endif
+                                    <a href="{{ $surveyUrl }}" class="btn btn-primary">
+                                        <i class="bi bi-clipboard2-check me-1"></i>
+                                        Wypełnij ankietę
+                                    </a>
+                                </div>
+                            @endif
                         </div>
                     </div>
                     <div class="modal-footer border-0 pt-0 pb-4 pe-4 justify-content-center">
-                        <a href="{{ route('home') }}" class="btn btn-primary btn-lg px-4">Zamknij</a>
+                        <a href="{{ route('home') }}" class="btn {{ !empty($surveyUrl) ? 'btn-outline-secondary' : 'btn-primary' }} btn-lg px-4">{{ !empty($surveyUrl) ? 'Nie teraz' : 'Zamknij' }}</a>
                     </div>
                 </div>
             </div>

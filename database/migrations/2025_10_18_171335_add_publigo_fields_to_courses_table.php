@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::connection('pneadm')->hasTable('courses')) {
+            return;
+        }
+
         Schema::connection('pneadm')->table('courses', function (Blueprint $table) {
             if (!Schema::connection('pneadm')->hasColumn('courses', 'publigo_product_id')) {
                 // Sprawdź czy istnieje kolumna certificate_template_id, jeśli nie - dodaj na końcu

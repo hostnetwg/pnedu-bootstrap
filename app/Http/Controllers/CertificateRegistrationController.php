@@ -54,6 +54,31 @@ class CertificateRegistrationController extends Controller
     }
 
     /**
+     * Prośba o ankietę po rejestracji. Token z API, adres budowany lokalnie.
+     *
+     * @return array{token: string, url: string, mode: string, native: bool, anonymous: bool}|null
+     */
+    private function surveyPrompt(mixed $raw): ?array
+    {
+        if (! is_array($raw)) {
+            return null;
+        }
+
+        $token = strtolower(trim((string) ($raw['token'] ?? '')));
+        if (! preg_match('/^[a-z0-9]{16,80}$/', $token)) {
+            return null;
+        }
+
+        return [
+            'token' => $token,
+            'url' => route('survey.gate.visit', ['token' => $token]),
+            'mode' => ($raw['mode'] ?? '') === 'redirect' ? 'redirect' : 'button',
+            'native' => ! empty($raw['native']),
+            'anonymous' => ! empty($raw['anonymous']),
+        ];
+    }
+
+    /**
      * GET /certificate-registration/{token}
      * Wyświetla formularz rejestracji lub widok "rejestracja nieaktywna".
      */
@@ -206,8 +231,20 @@ class CertificateRegistrationController extends Controller
                     );
                 }
 
+                $survey = $this->surveyPrompt($data['survey'] ?? null);
+                if ($survey !== null) {
+                    ExternalSurveyGateController::rememberRespondent(
+                        $survey['token'],
+                        empty($survey['anonymous']) ? $validated['email'] : '',
+                        trim($validated['first_name'].' '.$validated['last_name']),
+                    );
+                }
+
                 return response()->view('certificate-registration.success', [
                     'updated' => ! empty($data['updated']),
+                    'surveyUrl' => $survey['url'] ?? null,
+                    'surveyMode' => $survey['mode'] ?? null,
+                    'surveyNative' => (bool) ($survey['native'] ?? false),
                 ]);
             }
 
