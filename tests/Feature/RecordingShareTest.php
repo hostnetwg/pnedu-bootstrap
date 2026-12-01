@@ -56,6 +56,12 @@ class RecordingShareTest extends TestCase
         $this->get(route('recording-share.show', ['token' => $token]))
             ->assertOk()
             ->assertSee('Nagranie szkolenia', false)
+            ->assertSee('Dostęp do nagrania: ', false)
+            ->assertSee('SP Testowa', false)
+            ->assertSee('(link wygasa: 20.12.2026)', false)
+            ->assertSee('Zaloguj się', false)
+            ->assertSee('Rejestracja', false)
+            ->assertSee('Zamknij', false)
             ->assertSee('noindex', false)
             ->assertSee(self::VIDEO_ID, false)
             ->assertDontSee('Hasło', false);
@@ -79,8 +85,13 @@ class RecordingShareTest extends TestCase
 
         $this->get(route('recording-share.show', ['token' => $token]))
             ->assertOk()
+            ->assertSee('Dostęp do nagrania: ', false)
+            ->assertSee('SP Testowa', false)
+            ->assertSee('(link wygasa: 20.12.2026)', false)
+            ->assertSee('Zaloguj się', false)
             ->assertSee('Wpisz hasło od szkoły', false)
-            ->assertDontSee(self::VIDEO_ID, false);
+            ->assertDontSee(self::VIDEO_ID, false)
+            ->assertDontSee('>Zamknij<', false);
 
         $this->post(route('recording-share.play', ['token' => $token]))->assertForbidden();
         $this->assertSame(0, $link->fresh()->play_count);

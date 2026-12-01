@@ -1,13 +1,14 @@
-@extends('layouts.certificate-registration')
+@extends('layouts.app')
 
 @section('title', 'Nagranie szkolenia – ' . ($courseTitle ?? 'Szkolenie'))
+
+@section('robots', 'noindex, nofollow')
 
 @section('content')
 <div class="container py-4" id="recording-share-player" data-play-url="{{ $playUrl }}" data-csrf="{{ csrf_token() }}">
     <div class="row justify-content-center">
         <div class="col-lg-10">
-            <h1 class="h3 mb-1">Nagranie szkolenia</h1>
-            <p class="fs-5 fw-semibold mb-4">„{{ $courseTitle }}”</p>
+            @include('recording-share.partials.heading')
 
             @foreach($videos as $video)
                 @php
@@ -19,7 +20,7 @@
                     @if($videos->count() > 1)
                         <h2 class="h5 mb-2">{{ $videoTitle }}</h2>
                     @endif
-                    <div class="recording-share-facade ratio ratio-16x9 rounded overflow-hidden bg-secondary position-relative"
+                    <div class="recording-share-facade ratio ratio-16x9 rounded overflow-hidden bg-secondary position-relative shadow-sm"
                          data-embed-url="{{ $embedUrl }}">
                         <iframe class="recording-share-facade__iframe position-absolute top-0 start-0 w-100 h-100 border-0 d-none"
                                 title="{{ $videoTitle }}"
@@ -35,6 +36,10 @@
                     </div>
                 </section>
             @endforeach
+
+            <div class="text-center pb-2">
+                <a href="{{ route('home') }}" class="btn btn-outline-secondary px-4">Zamknij</a>
+            </div>
         </div>
     </div>
 </div>

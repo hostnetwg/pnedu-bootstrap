@@ -7,6 +7,7 @@ Krótka numeracja frontu. Szczegóły w `docs/` tego repo i w kanonie `pneadm/do
 Adres z panelu otwiera nagranie szkolenia bez konta i bez logowania. Data ważności i hasło ustawiane są na karcie szkolenia.
 
 - Kanon: [RECORDING_SHARE_LINKS.md](../pneadm/docs/RECORDING_SHARE_LINKS.md)
+- **Hotfix 2026-12-01:** strona nagrania ma menu pnedu.pl, linię „Dostęp do nagrania: szkoła (link wygasa: data)” i przycisk **Zamknij**, który wraca na stronę główną.
 
 ## 1.3 — 2026-11-25
 

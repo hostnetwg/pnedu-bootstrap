@@ -30,7 +30,8 @@
             'certificate-registration.*',
             'survey.*',
             'survey.gate.*',
-            'post-training.*'
+            'post-training.*',
+            'recording-share.*'
         );
         $seoRobots = \Illuminate\Support\Facades\View::hasSection('robots')
             ? trim($__env->yieldContent('robots'))

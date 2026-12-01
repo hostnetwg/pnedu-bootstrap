@@ -14,42 +14,36 @@ class RecordingShareController extends Controller
     public function show(Request $request, string $token): View
     {
         $link = $this->findLink($token);
-        $courseTitle = $link->course?->plainTitle('Szkolenie') ?? 'Szkolenie';
         $denial = $this->denial($link);
 
         if ($denial !== null) {
-            return view('recording-share.unavailable', [
-                'courseTitle' => $courseTitle,
+            return view('recording-share.unavailable', $this->viewContext($link, [
                 'message' => $denial,
-            ]);
+            ]));
         }
 
         if ($link->hasPassword() && ! $this->unlocked($request, $link)) {
-            return view('recording-share.gate', [
+            return view('recording-share.gate', $this->viewContext($link, [
                 'token' => $token,
-                'courseTitle' => $courseTitle,
-            ]);
+            ]));
         }
 
-        return view('recording-share.player', [
+        return view('recording-share.player', $this->viewContext($link, [
             'token' => $token,
-            'courseTitle' => $courseTitle,
             'videos' => $link->course->videos,
             'playUrl' => route('recording-share.play', ['token' => $token]),
-        ]);
+        ]));
     }
 
     public function unlock(Request $request, string $token): View|\Illuminate\Http\RedirectResponse
     {
         $link = $this->findLink($token);
-        $courseTitle = $link->course?->plainTitle('Szkolenie') ?? 'Szkolenie';
         $denial = $this->denial($link);
 
         if ($denial !== null) {
-            return view('recording-share.unavailable', [
-                'courseTitle' => $courseTitle,
+            return view('recording-share.unavailable', $this->viewContext($link, [
                 'message' => $denial,
-            ]);
+            ]));
         }
 
         if (! $link->hasPassword()) {
@@ -91,6 +85,19 @@ class RecordingShareController extends Controller
         ]);
 
         return response()->noContent();
+    }
+
+    /**
+     * @param  array<string, mixed>  $extra
+     * @return array<string, mixed>
+     */
+    private function viewContext(CourseRecordingShareLink $link, array $extra = []): array
+    {
+        return array_merge([
+            'courseTitle' => $link->course?->plainTitle('Szkolenie') ?? 'Szkolenie',
+            'schoolName' => trim((string) $link->school_name),
+            'expiresOn' => $link->expires_on?->format('d.m.Y') ?? '',
+        ], $extra);
     }
 
     private function findLink(string $token): CourseRecordingShareLink

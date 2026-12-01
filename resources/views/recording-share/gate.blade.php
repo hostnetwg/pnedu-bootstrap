@@ -1,6 +1,8 @@
-@extends('layouts.certificate-registration')
+@extends('layouts.app')
 
 @section('title', 'Nagranie szkolenia – ' . ($courseTitle ?? 'Szkolenie'))
+
+@section('robots', 'noindex, nofollow')
 
 @section('content')
 <div class="container py-5">
@@ -8,8 +10,7 @@
         <div class="col-lg-6">
             <div class="card border-0 shadow-sm rounded-3">
                 <div class="card-body p-4">
-                    <h1 class="h4 mb-2 text-center">Nagranie szkolenia</h1>
-                    <p class="fs-5 fw-semibold text-dark text-center mb-1">„{{ $courseTitle }}”</p>
+                    @include('recording-share.partials.heading')
                     <p class="text-center text-muted small mb-4">
                         Wpisz hasło od szkoły. Konto i logowanie nie są potrzebne.
                     </p>

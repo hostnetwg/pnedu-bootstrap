@@ -1,6 +1,8 @@
-@extends('layouts.certificate-registration')
+@extends('layouts.app')
 
 @section('title', 'Nagranie niedostępne – ' . ($courseTitle ?? 'Szkolenie'))
+
+@section('robots', 'noindex, nofollow')
 
 @section('content')
 <div class="container py-5">
@@ -8,8 +10,7 @@
         <div class="col-lg-7">
             <div class="card border-0 shadow-sm rounded-3">
                 <div class="card-body p-4 text-center">
-                    <h1 class="h4 mb-2">Nagranie niedostępne</h1>
-                    <p class="fw-semibold mb-3">„{{ $courseTitle }}”</p>
+                    @include('recording-share.partials.heading', ['headingTitle' => 'Nagranie niedostępne'])
                     <p class="mb-0">{{ $message }}</p>
                 </div>
             </div>
