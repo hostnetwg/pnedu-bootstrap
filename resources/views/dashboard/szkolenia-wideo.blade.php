@@ -84,18 +84,20 @@
                     ])
 
                     @if($materialsAccessActive && $selectedVideo->platform === 'youtube')
-                        <div class="youtube-external-hint border-top pt-3 mt-4 mb-0">
-                            <p class="small text-muted mb-2">
+                        <div class="youtube-external-hint border-top pt-3 mt-4 mb-4">
+                            <p class="small text-muted mb-3">
                                 Na YouTube nagranie otwiera się w widoku z <strong>zapisem czatu</strong> obok wideo — wygodniej śledzisz pytania i odpowiedzi z transmisji.
                                 Jeśli materiał jest dla Ciebie wartościowy, możesz <strong>zasubskrybować kanał</strong> i zostawić <strong>polubienie</strong>; to realnie wspiera powstawanie kolejnych treści.
                             </p>
-                            <a href="{{ $selectedVideo->getWatchUrl() }}"
-                               class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-2"
-                               target="_blank"
-                               rel="noopener noreferrer">
-                                <i class="bi bi-youtube"></i>
-                                Otwórz na YouTube
-                            </a>
+                            <div class="text-center">
+                                <a href="{{ $selectedVideo->getWatchUrl() }}"
+                                   class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-2"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+                                    <i class="bi bi-youtube"></i>
+                                    Otwórz na YouTube
+                                </a>
+                            </div>
                         </div>
                     @endif
                     @elseif($fileLinks->isNotEmpty())
