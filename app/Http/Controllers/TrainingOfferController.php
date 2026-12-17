@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\TrainingOffer;
+use App\Support\TrainingOfferPublicOrder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -12,7 +13,7 @@ class TrainingOfferController extends Controller
     {
         $search = trim((string) $request->query('q', ''));
 
-        $offers = TrainingOffer::query()
+        $offersQuery = TrainingOffer::query()
             ->with('instructor')
             ->publiclyVisible()
             ->when($search !== '', function ($query) use ($search) {
@@ -22,9 +23,9 @@ class TrainingOfferController extends Controller
                         ->orWhere('scope', 'like', '%'.$search.'%')
                         ->orWhere('audience', 'like', '%'.$search.'%');
                 });
-            })
-            ->orderBy('sort_order')
-            ->orderBy('title')
+            });
+
+        $offers = TrainingOfferPublicOrder::apply($offersQuery)
             ->paginate(12)
             ->withQueryString();
 

@@ -101,6 +101,110 @@ class TrainingOfferPublicTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_random_order_keeps_one_shuffle_on_catalog_and_homepage(): void
+    {
+        if (! Schema::connection('pneadm')->hasTable('training_offer_display_settings')) {
+            $this->markTestSkipped('Brak tabeli ustawień kolejności ofert.');
+        }
+
+        $previous = DB::connection('pneadm')
+            ->table('training_offer_display_settings')
+            ->where('id', 1)
+            ->value('random_order');
+
+        $seed = 17;
+        $token = 'LosowaKolej'.Str::lower(Str::random(6));
+        $titles = [
+            $token.' Alfa',
+            $token.' Beta',
+            $token.' Gamma',
+        ];
+
+        try {
+            DB::connection('pneadm')->table('training_offer_display_settings')->updateOrInsert(
+                ['id' => 1],
+                ['random_order' => 1, 'created_at' => now(), 'updated_at' => now()]
+            );
+
+            foreach ($titles as $index => $title) {
+                $slug = 'losowa-oferta-'.$index.'-'.Str::lower(Str::random(6));
+                $this->extraSlugs[] = $slug;
+                DB::connection('pneadm')->table('training_offers')->insert([
+                    'title' => $title,
+                    'slug' => $slug,
+                    'summary' => 'Oferta do losowej kolejności.',
+                    'price_mode' => 'individual',
+                    'default_course_category' => 'closed',
+                    'is_active' => true,
+                    'show_on_pnedu' => true,
+                    'featured_on_homepage' => true,
+                    'sort_order' => $index,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
+            $expected = DB::connection('pneadm')->table('training_offers')
+                ->whereIn('slug', $this->extraSlugs)
+                ->orderByRaw('CRC32(CONCAT(id, '.$seed.'))')
+                ->orderBy('id')
+                ->pluck('title')
+                ->all();
+
+            $catalog = $this->withSession(['training_offers_random_seed' => $seed])
+                ->get(route('training-offers.pedagogical-councils.index', ['q' => $token]));
+            $catalog->assertOk();
+            $this->assertSame($expected, $this->titlesInHtmlOrder($catalog->getContent(), $titles));
+
+            $again = $this->withSession(['training_offers_random_seed' => $seed])
+                ->get(route('training-offers.pedagogical-councils.index', ['q' => $token]));
+            $this->assertSame($expected, $this->titlesInHtmlOrder($again->getContent(), $titles));
+
+            session(['training_offers_random_seed' => $seed]);
+            $featured = \App\Support\FeaturedHomepageTrainingOffers::query()
+                ->where('title', 'like', '%'.$token.'%')
+                ->pluck('title')
+                ->all();
+            $this->assertSame($expected, $featured);
+
+            $home = $this->withSession(['training_offers_random_seed' => $seed])
+                ->get(route('home'));
+            $home->assertOk();
+            $home->assertSee('Zamów szkolenie dla rady pedagogicznej', false);
+            if (str_contains($home->getContent(), $titles[0])
+                && str_contains($home->getContent(), $titles[1])
+                && str_contains($home->getContent(), $titles[2])) {
+                $this->assertSame($expected, $this->titlesInHtmlOrder($home->getContent(), $titles));
+            }
+        } finally {
+            DB::connection('pneadm')->table('training_offer_display_settings')->updateOrInsert(
+                ['id' => 1],
+                [
+                    'random_order' => $previous ?? 0,
+                    'updated_at' => now(),
+                    'created_at' => now(),
+                ]
+            );
+        }
+    }
+
+    /**
+     * @param  list<string>  $titles
+     * @return list<string>
+     */
+    private function titlesInHtmlOrder(string $html, array $titles): array
+    {
+        $found = [];
+        foreach ($titles as $title) {
+            $position = strpos($html, $title);
+            $this->assertNotFalse($position, $title);
+            $found[$position] = $title;
+        }
+        ksort($found);
+
+        return array_values($found);
+    }
+
     public function test_training_offer_inquiry_sends_email_and_redirects_back_to_offer(): void
     {
         Mail::fake();

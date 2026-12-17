@@ -17,12 +17,12 @@ final class FeaturedHomepageTrainingOffers
      */
     public static function query(): Builder
     {
-        return TrainingOffer::query()
-            ->with('instructor')
-            ->publiclyVisible()
-            ->where('featured_on_homepage', true)
-            ->orderBy('sort_order')
-            ->orderBy('title');
+        return TrainingOfferPublicOrder::apply(
+            TrainingOffer::query()
+                ->with('instructor')
+                ->publiclyVisible()
+                ->where('featured_on_homepage', true)
+        );
     }
 
     public static function count(): int
