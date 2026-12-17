@@ -49,6 +49,7 @@ class DashboardParticipantsListing
                 'course.onlineDetail:id,course_id,platform,meeting_link,meeting_password,clickmeeting_event_id,clickmeeting_join_enabled,embed_on_pnedu',
                 'liveAccess',
             ])
+            ->where('courses.is_active', 1)
             ->orderByRaw('COALESCE(courses.start_date, participants.created_at) DESC')
             ->orderByDesc('participants.id');
 

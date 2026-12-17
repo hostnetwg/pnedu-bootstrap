@@ -99,9 +99,9 @@ class DashboardResourceCounts
         $row = Participant::query()
             ->forNormalizedEmail($emailNormalized)
             ->leftJoin('courses', 'participants.course_id', '=', 'courses.id')
-            ->selectRaw('COUNT(*) as total')
-            ->selectRaw('SUM(CASE WHEN courses.id IS NOT NULL AND courses.is_paid = 1 THEN 1 ELSE 0 END) as paid')
-            ->selectRaw('SUM(CASE WHEN courses.id IS NOT NULL AND courses.is_paid = 0 THEN 1 ELSE 0 END) as free')
+            ->selectRaw('SUM(CASE WHEN courses.is_active = 1 THEN 1 ELSE 0 END) as total')
+            ->selectRaw('SUM(CASE WHEN courses.is_active = 1 AND courses.is_paid = 1 THEN 1 ELSE 0 END) as paid')
+            ->selectRaw('SUM(CASE WHEN courses.is_active = 1 AND courses.is_paid = 0 THEN 1 ELSE 0 END) as free')
             ->selectRaw('SUM(CASE WHEN courses.id IS NOT NULL THEN 1 ELSE 0 END) as with_course')
             ->first();
 

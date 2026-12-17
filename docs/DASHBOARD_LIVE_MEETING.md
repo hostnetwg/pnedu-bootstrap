@@ -7,6 +7,8 @@ Projekt: `pnedu`
 
 Na liście szkoleń uczestnika (`http://edu.localhost:8081/dashboard/szkolenia` / produkcja `pnedu.pl`) pokazujemy wejście do spotkania online **przed startem i w trakcie** szkolenia — niezależnie od tego, czy ClickMeeting wymaga tokena.
 
+Szkolenie z odznaczonym **Aktywny** na karcie w ADM (`courses.is_active = 0`) nie wchodzi na tę listę ani do licznika „Twoje szkolenia”. To samo dotyczy paska spotkania na stronie głównej. Bezpośredni adres nagrania lub transmisji, jeśli ktoś go już ma, nadal działa.
+
 ## Decyzje (Waldemar, 2026-07-18)
 
 | # | Decyzja |

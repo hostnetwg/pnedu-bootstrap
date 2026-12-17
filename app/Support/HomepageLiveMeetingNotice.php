@@ -37,7 +37,7 @@ final class HomepageLiveMeetingNotice
         $participants = Participant::query()
             ->forNormalizedEmail($emailNormalized)
             ->whereHas('course', function ($courseQuery) {
-                $courseQuery->whereNotNull('start_date');
+                $courseQuery->where('is_active', 1)->whereNotNull('start_date');
             })
             ->with([
                 'course:id,title,start_date,end_date',
