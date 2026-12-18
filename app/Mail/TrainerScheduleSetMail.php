@@ -19,12 +19,15 @@ class TrainerScheduleSetMail extends Mailable
         public string $whenLabel,
         public string $caseUrl,
         public string $note = '',
+        public bool $linkedCourse = false,
     ) {}
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Trener podał termin szkolenia zamkniętego',
+            subject: $this->linkedCourse
+                ? 'Trener zaproponował nowy termin szkolenia zamkniętego'
+                : 'Trener podał termin szkolenia zamkniętego',
         );
     }
 

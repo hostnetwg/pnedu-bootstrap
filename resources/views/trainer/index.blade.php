@@ -33,10 +33,15 @@
                         <span class="trainer-row__title">{{ trim((string) $case->topic) !== '' ? $case->topic : 'Temat nie podany' }}</span>
                         <span class="small text-muted">{{ $case->institution ?: 'Placówka nie podana' }}</span>
                     </span>
+                    @php
+                        $caseSchedule = $schedulesByCase[$case->id] ?? null;
+                        $listStart = $caseSchedule['start'] ?? $case->start_date;
+                        $listTimeKnown = $caseSchedule['time_known'] ?? (bool) $case->schedule_time_known;
+                    @endphp
                     @if($case->trainer_declined_at)
                         <span class="badge text-bg-warning">Rezygnacja</span>
-                    @elseif($case->start_date)
-                        <span class="badge text-bg-success">{{ $case->start_date->timezone(config('app.timezone'))->format('d.m.Y H:i') }}</span>
+                    @elseif($listStart)
+                        <span class="badge text-bg-success">{{ $listStart->timezone(config('app.timezone'))->format($listTimeKnown ? 'd.m.Y H:i' : 'd.m.Y') }}</span>
                     @else
                         <span class="badge text-bg-light border">Termin do ustalenia</span>
                     @endif

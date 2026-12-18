@@ -15,7 +15,7 @@ use Illuminate\View\View;
 
 class TrainerPortalController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, TrainerScheduleService $schedules): View
     {
         $instructor = $this->instructor($request);
         $cases = ClosedTrainingCase::query()
@@ -25,9 +25,14 @@ class TrainerPortalController extends Controller
             ->orderByDesc('id')
             ->get();
 
+        $schedulesByCase = $cases->mapWithKeys(
+            fn (ClosedTrainingCase $case) => [$case->id => $schedules->establishedSchedule($case)]
+        );
+
         return view('trainer.index', [
             'instructor' => $instructor,
             'cases' => $cases,
+            'schedulesByCase' => $schedulesByCase,
         ]);
     }
 
@@ -56,7 +61,7 @@ class TrainerPortalController extends Controller
         ]);
     }
 
-    public function show(Request $request, int $case): View
+    public function show(Request $request, int $case, TrainerScheduleService $schedules): View
     {
         $trainingCase = $this->visibleCase($request, $case);
         $this->markCaseRead($request, $trainingCase);
@@ -64,7 +69,7 @@ class TrainerPortalController extends Controller
         return view('trainer.show', [
             'instructor' => $this->instructor($request),
             'case' => $trainingCase,
-            'locked' => $this->linkedToCourse($trainingCase),
+            'schedule' => $schedules->establishedSchedule($trainingCase),
         ]);
     }
 
@@ -87,9 +92,13 @@ class TrainerPortalController extends Controller
             $request->boolean('schedule_test'),
         );
 
-        $message = $result['date_changed']
-            ? 'Termin zapisany. Administrator dostał powiadomienie.'
-            : ($result['note_changed'] ? 'Notatka zapisana.' : 'Termin zapisany.');
+        if ($result['date_changed']) {
+            $message = $result['linked_course']
+                ? 'Propozycja terminu zapisana. Administrator dostał powiadomienie — datę w szkoleniu zmienia administrator.'
+                : 'Termin zapisany. Administrator dostał powiadomienie.';
+        } else {
+            $message = $result['note_changed'] ? 'Notatka zapisana.' : 'Termin zapisany.';
+        }
 
         return redirect()
             ->route('trainer.cases.show', $trainingCase)
@@ -184,13 +193,5 @@ class TrainerPortalController extends Controller
             ->where('closed_training_case_id', $case->id)
             ->whereNull('read_at')
             ->update(['read_at' => now()]);
-    }
-
-    private function linkedToCourse(ClosedTrainingCase $case): bool
-    {
-        return DB::connection('pneadm')
-            ->table('courses')
-            ->where('closed_training_case_id', $case->id)
-            ->exists();
     }
 }

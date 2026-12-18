@@ -6,6 +6,7 @@ use App\Mail\TrainerDeclineMail;
 use App\Mail\TrainerScheduleSetMail;
 use App\Models\ClosedTrainingCase;
 use App\Models\ClosedTrainingCaseEvent;
+use App\Models\Course;
 use App\Models\Instructor;
 use App\Models\TrainerPortalNotification;
 use Illuminate\Support\Carbon;
@@ -18,15 +19,74 @@ use Throwable;
 class TrainerScheduleService
 {
     /**
-     * @return array{date_changed: bool, note_changed: bool}
+     * Ustalony termin widoczny dla trenera: data ze szkolenia (jeśli powiązane), inaczej ze sprawy.
+     *
+     * @return array{
+     *     linked: bool,
+     *     start: ?Carbon,
+     *     time_known: bool,
+     *     source: 'course'|'case'|null,
+     *     proposal_start: ?Carbon,
+     *     proposal_differs: bool
+     * }
+     */
+    public function establishedSchedule(ClosedTrainingCase $case): array
+    {
+        $course = Course::query()
+            ->where('closed_training_case_id', $case->id)
+            ->whereNull('deleted_at')
+            ->first(['id', 'start_date', 'end_date', 'closed_training_case_id']);
+
+        $linked = $course !== null;
+        $courseStart = $course?->start_date
+            ? $course->start_date->copy()->timezone(config('app.timezone'))
+            : null;
+        $caseStart = $case->start_date
+            ? $case->start_date->copy()->timezone(config('app.timezone'))
+            : null;
+
+        if ($courseStart) {
+            $proposalDiffers = $caseStart !== null
+                && $caseStart->format('Y-m-d H:i') !== $courseStart->format('Y-m-d H:i');
+
+            return [
+                'linked' => true,
+                'start' => $courseStart,
+                'time_known' => true,
+                'source' => 'course',
+                'proposal_start' => $proposalDiffers ? $caseStart : null,
+                'proposal_differs' => $proposalDiffers,
+            ];
+        }
+
+        if ($caseStart) {
+            return [
+                'linked' => $linked,
+                'start' => $caseStart,
+                'time_known' => (bool) $case->schedule_time_known,
+                'source' => 'case',
+                'proposal_start' => null,
+                'proposal_differs' => false,
+            ];
+        }
+
+        return [
+            'linked' => $linked,
+            'start' => null,
+            'time_known' => false,
+            'source' => null,
+            'proposal_start' => null,
+            'proposal_differs' => false,
+        ];
+    }
+
+    /**
+     * @return array{date_changed: bool, note_changed: bool, linked_course: bool}
      */
     public function record(ClosedTrainingCase $case, Instructor $instructor, Carbon $start, ?string $note, bool $test = false): array
     {
-        if ($this->linkedToCourse($case)) {
-            throw ValidationException::withMessages([
-                'start_at' => 'Termin tej sprawy jest już przy szkoleniu. Zmianę robi administrator.',
-            ]);
-        }
+        $schedule = $this->establishedSchedule($case);
+        $linked = $schedule['linked'];
 
         $note = $this->normalizeNote($note);
         $previousNote = $this->normalizeNote($case->trainer_note);
@@ -53,12 +113,16 @@ class TrainerScheduleService
         $dateChanged = $previous !== $start->format('Y-m-d H:i');
         $markChanged = $wasTest !== $test;
         if (! $dateChanged && ! $markChanged) {
-            return ['date_changed' => false, 'note_changed' => $noteChanged];
+            return ['date_changed' => false, 'note_changed' => $noteChanged, 'linked_course' => $linked];
         }
 
-        $body = 'Trener '.$instructor->full_name.' wpisał termin: '.$when.'.';
-        if (! $dateChanged && $wasTest && ! $test) {
+        if ($linked && $dateChanged) {
+            $body = 'Trener '.$instructor->full_name.' zaproponował nowy termin: '.$when
+                .'. Sprawa jest powiązana ze szkoleniem — datę w szkoleniu zmienia administrator.';
+        } elseif (! $dateChanged && $wasTest && ! $test) {
             $body = 'Trener '.$instructor->full_name.' zdjął oznaczenie testu. Termin zostaje: '.$when.'.';
+        } else {
+            $body = 'Trener '.$instructor->full_name.' wpisał termin: '.$when.'.';
         }
 
         ClosedTrainingCaseEvent::query()->create([
@@ -73,10 +137,10 @@ class TrainerScheduleService
         ]);
 
         if ($dateChanged) {
-            $this->notifyAdmins($case, $instructor->full_name, $when, $note ?? '');
+            $this->notifyAdmins($case, $instructor->full_name, $when, $note ?? '', $linked);
         }
 
-        return ['date_changed' => $dateChanged, 'note_changed' => $noteChanged];
+        return ['date_changed' => $dateChanged, 'note_changed' => $noteChanged, 'linked_course' => $linked];
     }
 
     public function decline(ClosedTrainingCase $case, Instructor $instructor, bool $declined, ?string $reason): string
@@ -146,14 +210,6 @@ class TrainerScheduleService
         ]);
     }
 
-    private function linkedToCourse(ClosedTrainingCase $case): bool
-    {
-        return DB::connection('pneadm')
-            ->table('courses')
-            ->where('closed_training_case_id', $case->id)
-            ->exists();
-    }
-
     private function notifyDecline(ClosedTrainingCase $case, string $trainerName, string $reason, bool $withdrawn): void
     {
         $caseUrl = rtrim((string) config('services.pneadm.public_url'), '/')
@@ -192,14 +248,24 @@ class TrainerScheduleService
         }
     }
 
-    private function notifyAdmins(ClosedTrainingCase $case, string $trainerName, string $when, string $note): void
-    {
+    private function notifyAdmins(
+        ClosedTrainingCase $case,
+        string $trainerName,
+        string $when,
+        string $note,
+        bool $linkedCourse = false,
+    ): void {
         $recipientIds = $this->recipientIds($case);
         $caseUrl = rtrim((string) config('services.pneadm.public_url'), '/')
             .'/closed-training-cases/'.$case->id;
         $topic = trim((string) $case->topic);
-        $body = 'Trener '.$trainerName.' wpisał termin '.$when
-            .($topic !== '' ? ' dla: '.$topic.'.' : '.');
+        $title = $linkedCourse ? 'Trener zaproponował nowy termin' : 'Trener podał termin';
+        $body = $linkedCourse
+            ? 'Trener '.$trainerName.' zaproponował nowy termin '.$when
+                .($topic !== '' ? ' dla: '.$topic.'.' : '.')
+                .' Sprawa jest powiązana ze szkoleniem — datę w szkoleniu zmienia administrator.'
+            : 'Trener '.$trainerName.' wpisał termin '.$when
+                .($topic !== '' ? ' dla: '.$topic.'.' : '.');
 
         foreach ($recipientIds as $userId) {
             $notification = TrainerPortalNotification::query()->create([
@@ -207,7 +273,7 @@ class TrainerScheduleService
                 'pneadm_user_id' => $userId,
                 'closed_training_case_id' => $case->id,
                 'kind' => TrainerPortalNotification::KIND_SCHEDULE_SET,
-                'title' => 'Trener podał termin',
+                'title' => $title,
                 'body' => $body,
             ]);
 
@@ -217,7 +283,14 @@ class TrainerScheduleService
             }
 
             try {
-                Mail::to($email)->send(new TrainerScheduleSetMail($case, $trainerName, $when, $caseUrl, $note));
+                Mail::to($email)->send(new TrainerScheduleSetMail(
+                    $case,
+                    $trainerName,
+                    $when,
+                    $caseUrl,
+                    $note,
+                    $linkedCourse,
+                ));
                 $notification->email_sent_at = now();
                 $notification->save();
             } catch (Throwable $exception) {
