@@ -7,8 +7,10 @@ use App\Models\Course;
 use App\Models\Instructor;
 use App\Models\TrainerPortalNotification;
 use App\Services\TrainerScheduleService;
+use App\Support\TrainerCaseCalendarEvent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -66,10 +68,28 @@ class TrainerPortalController extends Controller
         $trainingCase = $this->visibleCase($request, $case);
         $this->markCaseRead($request, $trainingCase);
 
+        $calendarEvent = TrainerCaseCalendarEvent::for($trainingCase);
+
         return view('trainer.show', [
             'instructor' => $this->instructor($request),
             'case' => $trainingCase,
             'schedule' => $schedules->establishedSchedule($trainingCase),
+            'calendarGoogleUrl' => $calendarEvent?->googleUrl(),
+            'calendarIcsUrl' => $calendarEvent
+                ? route('trainer.cases.calendar-ics', $trainingCase)
+                : null,
+        ]);
+    }
+
+    public function calendarIcs(Request $request, int $case): Response
+    {
+        $trainingCase = $this->visibleCase($request, $case);
+        $event = TrainerCaseCalendarEvent::for($trainingCase);
+        abort_unless($event !== null, 404);
+
+        return response($event->toIcs(), 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8; method=PUBLISH',
+            'Content-Disposition' => 'attachment; filename="'.$event->filename().'"',
         ]);
     }
 

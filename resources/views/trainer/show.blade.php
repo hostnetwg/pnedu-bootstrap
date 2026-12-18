@@ -92,6 +92,19 @@
             @if($scheduleEstablished)
                 <div id="trainer-schedule-summary" class="{{ $scheduleFormOpen ? 'd-none' : '' }}">
                     <p class="mb-2">Termin <strong>{{ $establishedLabel }}</strong> ustalony.</p>
+                    @if($calendarGoogleUrl || $calendarIcsUrl)
+                        <p class="mb-2 small">
+                            @if($calendarGoogleUrl)
+                                <a href="{{ $calendarGoogleUrl }}" target="_blank" rel="noopener noreferrer">Dodaj do kalendarza Google</a>
+                            @endif
+                            @if($calendarGoogleUrl && $calendarIcsUrl)
+                                <span class="text-muted"> · </span>
+                            @endif
+                            @if($calendarIcsUrl)
+                                <a href="{{ $calendarIcsUrl }}">Dodaj do kalendarza iCalendar Apple</a>
+                            @endif
+                        </p>
+                    @endif
                     @if($linkedToCourse && ($schedule['source'] ?? null) === 'course')
                         <p class="small text-muted mb-2">Termin ze szkolenia powiązanego ze sprawą. Datę w szkoleniu zmienia administrator — możesz jednak zaproponować nową po konsultacji ze szkołą.</p>
                     @endif
@@ -119,8 +132,8 @@
                 @endif
                 <div class="form-check mb-3">
                     <input type="hidden" name="schedule_test" value="0">
-                    <input class="form-check-input" type="checkbox" id="schedule_test" name="schedule_test" value="1" @checked(old('schedule_test', (! $scheduleEstablished || $case->trainer_schedule_is_test) ? '1' : '0') == '1')>
-                    <label class="form-check-label" for="schedule_test">Test ustalania szkoleń dla rad pedagogicznych</label>
+                    <input class="form-check-input" type="checkbox" id="schedule_test" name="schedule_test" value="1" @checked(old('schedule_test', $case->trainer_schedule_is_test ? '1' : '0') == '1')>
+                    <label class="form-check-label" for="schedule_test">Testowe ustalania szkoleń dla rad pedagogicznych</label>
                 </div>
                 <div class="mb-3">
                     <label for="start_at" class="form-label">Początek</label>

@@ -235,6 +235,9 @@ Route::middleware(['auth', 'verified', 'trainer'])->prefix('trener')->name('trai
     Route::get('/zapytania/{case}', [App\Http\Controllers\TrainerPortalController::class, 'show'])
         ->whereNumber('case')
         ->name('cases.show');
+    Route::get('/zapytania/{case}/kalendarz.ics', [App\Http\Controllers\TrainerPortalController::class, 'calendarIcs'])
+        ->whereNumber('case')
+        ->name('cases.calendar-ics');
     Route::post('/zapytania/{case}/termin', [App\Http\Controllers\TrainerPortalController::class, 'schedule'])
         ->whereNumber('case')
         ->name('cases.schedule');
