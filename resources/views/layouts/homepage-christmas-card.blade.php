@@ -306,5 +306,5 @@
     }
 </style>
 @push('scripts')
-    <script src="{{ asset('js/homepage-christmas-card.js') }}" defer></script>
+    <script src="{{ asset('js/homepage-christmas-card.js') }}?v={{ filemtime(public_path('js/homepage-christmas-card.js')) }}" defer></script>
 @endpush

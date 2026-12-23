@@ -289,6 +289,8 @@
     let chimeOut = null;
     let chimeQueue = 0;
     let reverbIn = null;
+    let audioHeldByPage = false;
+    let pageBlurred = false;
 
     function tone(freq, start, dur, type, vol, attack, parent) {
         const o = actx.createOscillator();
@@ -312,8 +314,48 @@
         return b;
     }
 
-    function clickChime() {
+    function pageAllowsSound() {
+        return document.visibilityState === 'visible' && !pageBlurred;
+    }
+
+    function pausePump() {
+        if (timer) {
+            clearInterval(timer);
+            timer = null;
+        }
+    }
+
+    function resumePump() {
+        if (!playing || timer || !actx || actx.state !== 'running') {
+            return;
+        }
+        pump();
+        timer = setInterval(pump, 250);
+    }
+
+    function syncPageAudio() {
         if (!actx) {
+            return;
+        }
+        if (!pageAllowsSound()) {
+            chimeQueue = 0;
+            pausePump();
+            audioHeldByPage = true;
+            if (actx.state === 'running') {
+                actx.suspend();
+            }
+            return;
+        }
+        if (audioHeldByPage || (playing && actx.state !== 'running')) {
+            audioHeldByPage = false;
+            actx.resume().then(() => {
+                resumePump();
+            });
+        }
+    }
+
+    function clickChime() {
+        if (!actx || !pageAllowsSound()) {
             return;
         }
         if (actx.state !== 'running') {
@@ -457,7 +499,9 @@
 
     function startMusic() {
         actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-        actx.resume();
+        if (pageAllowsSound()) {
+            actx.resume();
+        }
         master = actx.createGain();
         master.gain.setValueAtTime(0, actx.currentTime);
         master.gain.linearRampToValueAtTime(.75, actx.currentTime + 1.5);
@@ -468,14 +512,18 @@
         master.connect(reverbIn);
         noiseBuf = noiseBuf || makeNoise();
         nextLoop = actx.currentTime + .25;
-        pump();
-        timer = setInterval(pump, 250);
         playing = true;
+        if (pageAllowsSound()) {
+            pump();
+            timer = setInterval(pump, 250);
+        } else {
+            syncPageAudio();
+        }
     }
 
     function stopMusic() {
         playing = false;
-        clearInterval(timer);
+        pausePump();
         const now = actx.currentTime;
         const m = master;
         m.gain.cancelScheduledValues(now);
@@ -601,6 +649,9 @@
     function prepareAudio() {
         actx = actx || new (window.AudioContext || window.webkitAudioContext)();
         const unlock = () => {
+            if (!pageAllowsSound()) {
+                return;
+            }
             if (actx.state !== 'running') {
                 actx.resume();
             }
@@ -615,6 +666,24 @@
             }
         };
         ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach((ev) => document.addEventListener(ev, unlock, { passive: true }));
+        document.addEventListener('visibilitychange', syncPageAudio);
+        window.addEventListener('blur', () => {
+            pageBlurred = true;
+            syncPageAudio();
+        });
+        window.addEventListener('focus', () => {
+            pageBlurred = false;
+            syncPageAudio();
+        });
+        window.addEventListener('pagehide', () => {
+            pageBlurred = true;
+            syncPageAudio();
+        });
+        window.addEventListener('pageshow', () => {
+            pageBlurred = false;
+            syncPageAudio();
+        });
+        syncPageAudio();
     }
 
     const houseWins = [...document.querySelectorAll('#christmas-mid rect[rx="6"], #christmas-front rect[rx="6"]')]

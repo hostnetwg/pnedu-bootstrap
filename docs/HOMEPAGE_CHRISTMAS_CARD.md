@@ -6,7 +6,7 @@ Status: **do wdrożenia na produkcję** (łatwe do wycofania). Deploy: [pneadm/d
 
 ## Cel
 
-Na stronie głównej (`/`), bezpośrednio pod niebieskim paskiem akredytacji, jest interaktywna karta „Wesołych Świąt”. Działa lokalnie na pnedu.pl: szeroki baner, śnieg, kometa, migające okna i latarnie, kliknięcia. Melodia startuje dopiero po przycisku „Włącz melodię”: dzwonki, flet, celesta, smyczki i pogłos. Logo to załączony znak PNE, przygotowany jako jasne kreski na przezroczystym tle (`public/logo-pne-christmas.png`). Na telefonie karta jest wyższa, a dłuższy tekst życzeń jest schowany, żeby zmieścić tytuł i przycisk melodii.
+Na stronie głównej (`/`), bezpośrednio pod niebieskim paskiem akredytacji, jest interaktywna karta „Wesołych Świąt”. Działa lokalnie na pnedu.pl: szeroki baner, śnieg, kometa, migające okna i latarnie, kliknięcia. Melodia startuje dopiero po przycisku „Włącz melodię”: dzwonki, flet, celesta, smyczki i pogłos. W nieaktywnej zakładce albo gdy przeglądarka nie jest na wierzchu, dzwonki i melodia milkną; po powrocie melodia gra dalej, jeśli była włączona. Logo to załączony znak PNE, przygotowany jako jasne kreski na przezroczystym tle (`public/logo-pne-christmas.png`). Na telefonie karta jest wyższa, a dłuższy tekst życzeń jest schowany, żeby zmieścić tytuł i przycisk melodii.
 
 Karta jest widoczna do końca **6 stycznia 2027** (czas `Europe/Warsaw`). Od **7 stycznia 2027, 00:00** znika sama ze strony głównej.
 
