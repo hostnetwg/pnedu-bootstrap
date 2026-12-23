@@ -7,6 +7,9 @@
 
 @section('banner')
     @include('layouts.hero-banner')
+    @if (\App\Support\HomepageChristmasCard::isVisible())
+        @include('layouts.homepage-christmas-card')
+    @endif
     @include('layouts.homepage-live-meeting-notice')
 @endsection
 

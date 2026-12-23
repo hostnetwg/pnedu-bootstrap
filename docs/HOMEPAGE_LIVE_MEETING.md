@@ -29,7 +29,7 @@ Tryb **osadzonego pokoju** (radio w adm): [DASHBOARD_LIVE_EMBED.md](./DASHBOARD_
 | Pozycja listy | `app/Support/HomepageLiveMeetingItem.php` |
 | Controller | `HomeController` → `$homepageLiveNotice` |
 | UI | `resources/views/layouts/homepage-live-meeting-notice.blade.php` |
-| Include | `welcome.blade.php` (`@section('banner')`, pod paskiem akredytacji) |
+| Include | `welcome.blade.php` (`@section('banner')`, pod paskiem akredytacji i świąteczną kartą) |
 | Licznik JS | ten sam co dashboard |
 
 ## Wycofanie (revert)
